@@ -42,14 +42,14 @@
   </ul>
 
   <h2>3. Plazo de participación</h2>
-  <p>Se puede participar desde la publicación del sorteo hasta <b id="cierre">la fecha y hora indicadas en la cuenta atrás de la página del sorteo</b>. Pasado ese momento no se admiten inscripciones.</p>
+  <p>Se puede participar desde la publicación del sorteo hasta la fecha de cierre, que se anunciará en la <a href="sorteo.html">página del sorteo</a>. Pasado ese momento no se admiten inscripciones.</p>
 
   <h2>4. Quién puede participar y cómo</h2>
   <ul>
     <li>Personas mayores de 18 años.</li>
     <li>La participación es gratuita y no exige comprar nada.</li>
     <li>Hay que rellenar el formulario con nombre y correo electrónico y aceptar estas bases y la política de privacidad.</li>
-    <li>Una sola participación por persona y por correo electrónico.</li>
+    <li>Una sola participación por persona y por correo electrónico. Las inscripciones repetidas cuentan como una.</li>
     <li>La casilla de comunicaciones comerciales es opcional y no influye en el sorteo.</li>
   </ul>
 
@@ -72,7 +72,7 @@
     <li><b>Datos:</b> nombre, correo electrónico, fecha de inscripción y las casillas aceptadas.</li>
     <li><b>Finalidad:</b> gestionar el sorteo, elegir y contactar a los ganadores y entregar el premio. Solo si marcas la casilla opcional, enviarte comunicaciones comerciales de La Mina.</li>
     <li><b>Base legal:</b> tu consentimiento y la gestión de tu participación.</li>
-    <li><b>Proveedores:</b> Vercel (alojamiento de la web) y Upstash (base de datos), que pueden tratar los datos fuera del Espacio Económico Europeo con las garantías previstas en la normativa.</li>
+    <li><b>Proveedores:</b> Vercel (alojamiento de la web) y Formspree (recepción de los formularios), que pueden tratar los datos fuera del Espacio Económico Europeo con las garantías previstas en la normativa.</li>
     <li><b>Conservación:</b> los datos del sorteo se eliminan como máximo 3 meses después de entregar los premios. Si aceptaste las comunicaciones comerciales, tu nombre y correo se conservan para ese fin hasta que te des de baja.</li>
     <li><b>Derechos:</b> acceso, rectificación, supresión, limitación, portabilidad, oposición y retirada del consentimiento, escribiendo a <a href="mailto:adrianustrader@gmail.com">adrianustrader@gmail.com</a>. También puedes reclamar ante la Agencia Española de Protección de Datos.</li>
   </ul>
@@ -81,11 +81,5 @@
   <h2>9. Otras condiciones</h2>
   <p>El sorteo no está patrocinado, avalado ni administrado por Meta, Instagram, YouTube, Skool ni Discord. El contenido de La Mina es educativo, no constituye asesoramiento de inversión y el trading conlleva riesgo de pérdida. Se aplican los derechos que la normativa de consumo y de protección de datos del país del participante reconozca de forma irrenunciable; en lo demás, la legislación de los Emiratos Árabes Unidos (Dubái).</p>
 </main>
-<script>
-  fetch('/api/sorteo', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-    if (!d.cierre) return;
-    document.getElementById('cierre').textContent = 'el ' + new Intl.DateTimeFormat('es-ES', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(d.cierre)) + ' (hora de Dubái)';
-  }).catch(function () {});
-</script>
 </body>
 </html>

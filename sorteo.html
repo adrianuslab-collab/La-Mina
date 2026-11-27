@@ -26,7 +26,6 @@
   main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 18px 18px 40px; }
   .back { display: inline-block; font-size: 14px; font-weight: 600; color: #A6A29B; padding: 6px 0; }
 
-  .aviso { margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px dashed rgba(255,176,106,.6); background: rgba(240,124,31,.10); color: #FFB06A; font-size: 13.5px; font-weight: 700; text-align: center; }
 
   header { text-align: center; padding: 14px 0 26px; }
   header .logo { width: 128px; margin: 0 auto 18px; }
@@ -91,7 +90,6 @@
 
 <main>
   <a class="back" href="index.html">← Volver</a>
-  <div class="aviso" id="previa" hidden>Vista previa del diseño: las inscripciones aquí no se envían.</div>
 
   <header>
     <img class="logo" src="assets/logo-lamina.png" alt="La Mina" />
@@ -125,9 +123,7 @@
     </section>
 
     <section class="card form" id="participa">
-      <div id="v-cargando" class="msg"><p>Cargando el sorteo…</p></div>
-
-      <div id="v-form" hidden>
+      <div id="v-form">
         <h2>Participa gratis</h2>
         <form id="form" novalidate>
           <label class="campo">Nombre
@@ -136,7 +132,7 @@
           <label class="campo">Correo electrónico
             <input type="email" name="email" id="f-email" autocomplete="email" maxlength="160" required placeholder="tucorreo@ejemplo.com" />
           </label>
-          <label class="trampa" aria-hidden="true">No rellenar<input type="text" name="web" id="f-web" tabindex="-1" autocomplete="off" /></label>
+          <label class="trampa" aria-hidden="true">No rellenar<input type="text" name="_gotcha" id="f-web" tabindex="-1" autocomplete="off" /></label>
           <label class="check"><input type="checkbox" id="f-acepta" required /><span>Acepto las <a href="sorteo-bases.html" target="_blank" rel="noopener">bases del sorteo</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. (Obligatorio)</span></label>
           <label class="check"><input type="checkbox" id="f-comercial" /><span>Quiero recibir futuras comunicaciones comerciales de La Mina por correo. (Opcional)</span></label>
           <p class="error" id="f-error" role="alert" hidden></p>
@@ -159,12 +155,6 @@
         <p id="cerrado-texto">El plazo para participar ha terminado. Los ganadores recibirán un correo.</p>
         <a class="ir" href="comunidad.html">Conoce La Mina</a>
       </div>
-
-      <div id="v-pronto" class="msg" hidden>
-        <div class="circulo">⛏</div>
-        <h2>Muy pronto</h2>
-        <p>Las inscripciones todavía no están abiertas. Vuelve a esta página en un rato.</p>
-      </div>
     </section>
   </div>
 
@@ -176,22 +166,24 @@
 
 <script>
 (function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var previa = /[?&]vista=previa/.test(location.search);
-  var cierre = 0, desfase = 0, reloj = null;
-  var VISTAS = ['cargando', 'form', 'ok', 'cerrado', 'pronto'];
-  function vista(n) { VISTAS.forEach(function (v) { $('v-' + v).hidden = v !== n; }); }
+  // Fecha y hora de cierre (hora de Dubái), p. ej. '2026-12-04T23:59:00+04:00'.
+  // Vacía = inscripciones abiertas y sin cuenta atrás.
+  var CIERRE = '';
+  var FORMULARIO = 'https://formspree.io/f/xppwkypz';
 
-  function cerrar(texto) {
+  var $ = function (id) { return document.getElementById(id); };
+  var cierre = CIERRE ? Date.parse(CIERRE) : 0, reloj = null;
+  function vista(n) { ['form', 'ok', 'cerrado'].forEach(function (v) { $('v-' + v).hidden = v !== n; }); }
+
+  function cerrar() {
     clearInterval(reloj);
     $('cuenta').hidden = true;
     $('f-enviar').disabled = true;
-    if (texto) $('cerrado-texto').textContent = texto;
     if ($('v-ok').hidden) vista('cerrado');
   }
 
   function pintar() {
-    var s = Math.floor((cierre - (Date.now() + desfase)) / 1000);
+    var s = Math.floor((cierre - Date.now()) / 1000);
     if (s <= 0) return cerrar();
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     $('cd-d').textContent = p(Math.floor(s / 86400));
@@ -200,78 +192,49 @@
     $('cd-s').textContent = p(s % 60);
   }
 
-  function abrir(iso) {
-    cierre = Date.parse(iso);
+  if (cierre) {
     $('cd-fecha').textContent = 'Cierra el ' + new Intl.DateTimeFormat('es-ES', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(cierre)) + ' (hora de Dubái)';
     $('cuenta').hidden = false;
-    vista('form');
-    pintar();
     reloj = setInterval(pintar, 1000);
+    pintar();
   }
 
-  function cargar() {
-    if (previa) {
-      $('previa').hidden = false;
-      abrir(new Date(Date.now() + 3 * 86400000 + 5 * 3600000).toISOString());
-      return;
-    }
-    fetch('/api/sorteo', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (d) {
-        if (!d.listo) return vista('pronto');
-        // La cuenta atrás usa la hora del servidor, no la del móvil.
-        desfase = Date.parse(d.ahora) - Date.now();
-        if (!d.abierto) return cerrar(d.sorteado ? 'El sorteo ya se ha realizado. Los ganadores reciben un correo.' : '');
-        abrir(d.cierre);
-      })
-      .catch(function () { vista('pronto'); });
-  }
-
-  var ERRORES = {
-    nombre_invalido: 'Escribe tu nombre.',
-    email_invalido: 'Revisa tu correo electrónico.',
-    faltan_bases: 'Tienes que aceptar las bases y la política de privacidad.',
-    demasiados_intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
-  };
   function error(t) { $('f-error').textContent = t; $('f-error').hidden = !t; }
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var datos = {
-      nombre: $('f-nombre').value.trim(),
-      email: $('f-email').value.trim(),
-      acepta: $('f-acepta').checked,
-      comercial: $('f-comercial').checked,
-      web: $('f-web').value
-    };
-    if (datos.nombre.length < 2) { error(ERRORES.nombre_invalido); $('f-nombre').focus(); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(datos.email)) { error(ERRORES.email_invalido); $('f-email').focus(); return; }
-    if (!datos.acepta) { error(ERRORES.faltan_bases); $('f-acepta').focus(); return; }
+    if (cierre && Date.now() >= cierre) return cerrar();
+    var nombre = $('f-nombre').value.trim(), email = $('f-email').value.trim().toLowerCase();
+    if (nombre.length < 2) { error('Escribe tu nombre.'); $('f-nombre').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)) { error('Revisa tu correo electrónico.'); $('f-email').focus(); return; }
+    if (!$('f-acepta').checked) { error('Tienes que aceptar las bases y la política de privacidad.'); $('f-acepta').focus(); return; }
     error('');
-    if (previa) { error('Esto es una vista previa: no se ha enviado nada.'); return; }
     var boton = $('f-enviar');
     boton.disabled = true;
     boton.textContent = 'Enviando…';
-    fetch('/api/sorteo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d.ok) {
-          vista('ok');
-          $('v-ok').focus();
-          if (window.track) window.track('sorteo_bf_alta');
-          return;
-        }
-        if (d.error === 'cerrado') return cerrar();
-        throw ERRORES[d.error];
+    fetch(FORMULARIO, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        'Tipo': 'Sorteo Black Friday',
+        'Nombre': nombre,
+        'email': email,
+        'Acepta bases y privacidad': 'Sí',
+        'Comunicaciones comerciales': $('f-comercial').checked ? 'Sí' : 'No',
+        '_subject': 'Sorteo Black Friday · ' + nombre,
+        '_gotcha': $('f-web').value
       })
-      .catch(function (m) {
-        boton.disabled = false;
-        boton.textContent = 'Quiero participar';
-        error(typeof m === 'string' ? m : 'No se ha podido enviar. Comprueba tu conexión e inténtalo otra vez.');
-      });
+    }).then(function (r) {
+      if (!r.ok) throw 0;
+      vista('ok');
+      $('v-ok').focus();
+      if (window.track) window.track('sorteo_bf_alta');
+    }).catch(function () {
+      boton.disabled = false;
+      boton.textContent = 'Quiero participar';
+      error('No se ha podido enviar. Comprueba tu conexión e inténtalo otra vez.');
+    });
   });
-
-  cargar();
 })();
 </script>
 </body>

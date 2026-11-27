@@ -32,7 +32,6 @@ a{text-decoration:none;color:inherit}
 </style>
 <style>
 .bf-btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;min-width:0;flex:0 0 auto;padding:clamp(11px,1.7svh,19px) clamp(14px,4vw,22px);border-radius:12px;background:linear-gradient(115deg,#050404 0%,#150C06 55%,#4A2408 100%);color:#F4F1EA;border:1.5px solid #F07C1F;font-size:clamp(14px,1.9svh,17px);font-weight:800;letter-spacing:.04em;text-transform:uppercase;animation:banner-blink 2.2s ease-in-out infinite;transition:transform .18s ease}
-.bf-btn[hidden]{display:none}
 .bf-btn:hover{transform:translateY(-2px);color:#F4F1EA}
 .bf-btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;background:linear-gradient(100deg,transparent,rgba(255,190,130,.22),transparent);transform:skewX(-18deg);animation:bf-brillo 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes bf-brillo{0%,55%{left:-40%}100%{left:130%}}
@@ -68,7 +67,7 @@ a{text-decoration:none;color:inherit}
       </span>
     </div>
 
-    <a class="bf-btn" id="bf-btn" href="sorteo.html" hidden>
+    <a class="bf-btn" id="bf-btn" href="sorteo.html">
       <span class="bf-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.8"/><path d="M2.5 9h19M12 9v11.5M12 9S9.8 3.8 7.4 4.6C5.2 5.4 6.6 9 12 9Zm0 0s2.2-5.200 4.6-4.4C18.8 5.4 17.4 9 12 9Z"/></svg></span>
       <span class="bf-txt">Sorteo Black Friday<small>3 accesos gratis a La Mina durante 30 días</small></span>
       <span style="margin-left:auto;font-size:18px;color:#FFB06A;">›</span>
@@ -151,11 +150,5 @@ a{text-decoration:none;color:inherit}
     </footer>
   </div>
 </main>
-<script>
-// El botón del sorteo solo se muestra mientras las inscripciones están abiertas.
-(function(){var b=document.getElementById('bf-btn');if(!b)return;
-if(/[?&]vista=previa/.test(location.search)){b.href='sorteo.html?vista=previa';b.hidden=false;return;}
-fetch('/api/sorteo',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.abierto)b.hidden=false}).catch(function(){});})();
-</script>
 </body>
 </html>
