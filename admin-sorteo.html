@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Administración del sorteo · La Mina</title>
+<link rel="icon" type="image/png" href="assets/logo-icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #060505; color: #F4F1EA; font-family: 'Schibsted Grotesk', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 56px; }
+  h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); font-weight: 800; letter-spacing: -.03em; }
+  h1 span { color: #F07C1F; }
+  h2 { margin: 0 0 14px; font-size: 17px; font-weight: 800; }
+  .card { margin-top: 14px; padding: 20px; border-radius: 14px; background: #131110; border: 1px solid rgba(255,255,255,.10); }
+  .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input { padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: #0B0908; color: #F4F1EA; font: inherit; font-size: 15px; color-scheme: dark; }
+  input:focus { outline: 0; border-color: #F07C1F; }
+  button { padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: #1B1816; color: #F4F1EA; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:hover { border-color: #F07C1F; }
+  button.pri { background: #F07C1F; border-color: #F07C1F; color: #0B0908; font-weight: 800; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.peq { padding: 7px 10px; font-size: 12.5px; }
+  button.seguro { background: #5A1E17; border-color: #FF8B7A; color: #FFD9D3; }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+  .num { padding: 16px; border-radius: 12px; background: #131110; border: 1px solid rgba(240,124,31,.3); }
+  .num b { display: block; font-size: 26px; font-weight: 800; }
+  .num span { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8E8A84; }
+  .nota { margin: 10px 0 0; font-size: 13px; color: #8E8A84; line-height: 1.5; }
+  .aviso { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: rgba(240,124,31,.12); border: 1px solid rgba(240,124,31,.45); color: #FFB06A; }
+  .tabla { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+  th { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8E8A84; }
+  .gan { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 14px; margin-top: 10px; border-radius: 12px; background: rgba(240,124,31,.10); border: 1px solid rgba(240,124,31,.45); }
+  .gan b { font-size: 16px; } .gan small { display: block; color: #C7C3BC; font-size: 13.5px; margin-top: 3px; word-break: break-all; }
+  .zona { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,.14); }
+  @media (max-width: 560px) { .nums { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sorteo Black Friday · <span>Administración</span></h1>
+
+  <section class="card" id="v-acceso">
+    <h2>Acceso privado</h2>
+    <form class="fila" id="f-acceso">
+      <input type="password" id="clave" placeholder="Contraseña de administración" autocomplete="current-password" required style="flex:1;min-width:220px;" />
+      <button class="pri" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <p class="aviso" id="msg" role="status" hidden></p>
+
+  <div id="v-panel" hidden>
+    <div class="nums">
+      <div class="num"><span>Estado</span><b id="n-estado">—</b></div>
+      <div class="num"><span>Participantes</span><b id="n-total">0</b></div>
+      <div class="num"><span>Aceptan comunicaciones</span><b id="n-com">0</b></div>
+    </div>
+
+    <section class="card">
+      <h2>Fecha y hora de cierre (hora de Dubái)</h2>
+      <div class="fila">
+        <input type="datetime-local" id="cierre" />
+        <button class="pri" id="b-guardar">Guardar fecha</button>
+        <button id="b-cerrar" data-seguro="¿Cerrar ya? Pulsa otra vez">Cerrar ahora</button>
+        <button id="b-pausar" data-seguro="¿Quitar la fecha? Pulsa otra vez">Pausar</button>
+      </div>
+      <p class="nota" id="n-cierre"></p>
+    </section>
+
+    <section class="card">
+      <h2>Ganadores</h2>
+      <button class="pri" id="b-sortear" data-seguro="¿Sortear ahora? Pulsa otra vez">Elegir 3 ganadores al azar</button>
+      <p class="nota" id="n-sorteo"></p>
+      <div id="ganadores"></div>
+      <div class="zona" id="z-anular" hidden>
+        <button class="peq" id="b-anular" data-seguro="¿Seguro? Pulsa otra vez para anular">Anular este sorteo</button>
+        <p class="nota">Úsalo solo para pruebas o errores. Queda constancia del sorteo anulado.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Participantes</h2>
+      <div class="fila">
+        <button id="b-csv">Exportar CSV (todos)</button>
+        <button id="b-csv-com">Exportar CSV (aceptan comunicaciones)</button>
+        <button id="b-recargar">Actualizar</button>
+      </div>
+      <div class="fila" style="margin-top:12px;"><input type="text" id="buscar" placeholder="Buscar por nombre o correo" style="flex:1;" /></div>
+      <div class="tabla"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Inscripción (Dubái)</th><th>Comercial</th><th></th></tr></thead><tbody id="filas"></tbody></table></div>
+      <p class="nota" id="n-filas"></p>
+    </section>
+
+    <p class="nota"><button class="peq" id="b-salir">Cerrar sesión</button></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var clave = '', datos = null;
+  try { clave = sessionStorage.getItem('lamina_sorteo_admin') || ''; } catch (e) {}
+
+  var ERRORES = {
+    contrasena_incorrecta: 'Contraseña incorrecta.',
+    demasiados_intentos: 'Demasiados intentos fallidos. Espera 15 minutos.',
+    falta_contrasena: 'Falta la variable ADMIN_PASSWORD en Vercel (mínimo 10 caracteres). Añádela y vuelve a desplegar.',
+    falta_base_de_datos: 'Falta conectar la base de datos en Vercel (Storage → Upstash Redis) y volver a desplegar.',
+    ya_sorteado: 'Ya hay ganadores elegidos. Anula el sorteo si necesitas cambiar algo.',
+    aun_abierto: 'El sorteo sigue abierto. Los ganadores se eligen después del cierre.',
+    sin_participantes: 'Todavía no hay participantes.',
+    sin_suplentes: 'No quedan participantes para sustituir.',
+    es_ganador: 'Es ganador: sustitúyelo antes de borrarlo.',
+    fecha_invalida: 'La fecha no es válida.'
+  };
+  function avisar(t) { $('msg').textContent = t || ''; $('msg').hidden = !t; }
+
+  function api(cuerpo) {
+    return fetch('/api/sorteo-admin', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': clave }, body: JSON.stringify(cuerpo), cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { if (d.error === 'contrasena_incorrecta') salir(); throw new Error(ERRORES[d.error] || 'No se ha podido completar. Inténtalo otra vez.'); }
+        return d;
+      });
+  }
+
+  var fmt = new Intl.DateTimeFormat('es-ES', { timeZone: 'Asia/Dubai', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  var fecha = function (iso) { return iso ? fmt.format(new Date(iso)) : ''; };
+  // Valor para el campo de fecha: la hora de Dubái es UTC+4 todo el año.
+  var paraCampo = function (iso) { return iso ? new Date(Date.parse(iso) + 4 * 3600000).toISOString().slice(0, 16) : ''; };
+  var el = function (tag, texto, clase) { var n = document.createElement(tag); if (texto != null) n.textContent = texto; if (clase) n.className = clase; return n; };
+  var igual = function (a, b) { return a.toLowerCase() === b.toLowerCase(); };
+
+  // Botones delicados: hay que pulsar dos veces.
+  function seguro(boton, accion) {
+    var original = boton.textContent, t = null;
+    function volver() { clearTimeout(t); boton.classList.remove('seguro'); boton.textContent = original; }
+    boton.addEventListener('click', function () {
+      if (boton.classList.contains('seguro')) { volver(); accion(); return; }
+      boton.classList.add('seguro');
+      boton.textContent = boton.getAttribute('data-seguro');
+      t = setTimeout(volver, 4000);
+    });
+  }
+
+  function cargar() {
+    return api({ accion: 'estado' }).then(function (d) {
+      datos = d;
+      try { sessionStorage.setItem('lamina_sorteo_admin', clave); } catch (e) {}
+      $('v-acceso').hidden = true;
+      $('v-panel').hidden = false;
+      pintar();
+    });
+  }
+
+  function pintar() {
+    var p = datos.participantes, s = datos.sorteo;
+    $('n-estado').textContent = s ? 'Sorteado' : datos.abierto ? 'Abierto' : datos.cierre ? 'Cerrado' : 'Sin fecha';
+    $('n-total').textContent = p.length.toLocaleString('en-US');
+    $('n-com').textContent = p.filter(function (x) { return x.comercial; }).length.toLocaleString('en-US');
+    $('cierre').value = paraCampo(datos.cierre);
+    $('n-cierre').textContent = !datos.cierre ? 'Sin fecha: el botón no aparece en la portada y no se admiten inscripciones.'
+      : datos.abierto ? 'Inscripciones abiertas hasta el ' + fecha(datos.cierre) + '. El botón se ve en la portada.'
+      : 'Inscripciones cerradas (' + fecha(datos.cierre) + ').';
+    ['b-guardar', 'b-cerrar', 'b-pausar', 'cierre'].forEach(function (id) { $(id).disabled = !!s; });
+
+    var puede = !s && datos.cierre && !datos.abierto && p.length > 0;
+    $('b-sortear').hidden = !!s;
+    $('b-sortear').disabled = !puede;
+    $('n-sorteo').textContent = s ? 'Sorteo realizado el ' + fecha(s.fecha) + ' entre ' + s.total.toLocaleString('en-US') + ' participantes' + (s.sustituciones.length ? ' · sustituciones: ' + s.sustituciones.length : '') + '.'
+      : puede ? 'Listo para sortear entre ' + p.length.toLocaleString('en-US') + ' participantes.'
+      : 'Se activa cuando haya cerrado el plazo y haya participantes.';
+    $('z-anular').hidden = !s;
+    var caja = $('ganadores');
+    caja.textContent = '';
+    (s ? s.ganadores : []).forEach(function (g, i) {
+      var fila = el('div', null, 'gan'), info = el('div'), botones = el('div', null, 'fila');
+      info.appendChild(el('b', (i + 1) + '. ' + g.nombre));
+      info.appendChild(el('small', g.email));
+      var copiar = el('button', 'Copiar correo', 'peq');
+      copiar.addEventListener('click', function () { navigator.clipboard.writeText(g.email).then(function () { copiar.textContent = 'Copiado'; }); });
+      var cambiar = el('button', 'Sustituir', 'peq');
+      cambiar.setAttribute('data-seguro', '¿Sustituir? Pulsa otra vez');
+      seguro(cambiar, function () { hacer({ accion: 'sustituir', email: g.email }, 'Ganador sustituido.'); });
+      botones.appendChild(copiar); botones.appendChild(cambiar);
+      fila.appendChild(info); fila.appendChild(botones);
+      caja.appendChild(fila);
+    });
+    pintarFilas();
+  }
+
+  function pintarFilas() {
+    var q = $('buscar').value.trim().toLowerCase();
+    var lista = datos.participantes.filter(function (x) { return !q || (x.nombre + ' ' + x.email).toLowerCase().indexOf(q) >= 0; });
+    var tbody = $('filas');
+    tbody.textContent = '';
+    lista.slice().reverse().slice(0, 200).forEach(function (x) {
+      var tr = el('tr');
+      [x.nombre, x.email, fecha(x.fecha), x.comercial ? 'Sí' : 'No'].forEach(function (v) { tr.appendChild(el('td', v)); });
+      var td = el('td'), b = el('button', 'Borrar', 'peq');
+      b.setAttribute('data-seguro', '¿Borrar? Pulsa otra vez');
+      seguro(b, function () { hacer({ accion: 'borrar', email: x.email }, 'Participante borrado.'); });
+      td.appendChild(b); tr.appendChild(td); tbody.appendChild(tr);
+    });
+    $('n-filas').textContent = !lista.length ? 'No hay participantes que mostrar.' : lista.length > 200 ? 'Se muestran los 200 más recientes. El CSV los incluye todos.' : '';
+  }
+
+  function hacer(cuerpo, ok) {
+    avisar('');
+    return api(cuerpo).then(cargar).then(function () { avisar(ok); }).catch(function (e) { avisar(e.message); });
+  }
+
+  function csv(soloComercial) {
+    var ganadores = datos.sorteo ? datos.sorteo.ganadores.map(function (g) { return g.email; }) : [];
+    // Las celdas que empiezan por = + - @ se neutralizan para que Excel no las ejecute.
+    var celda = function (v) { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var filas = [['nombre', 'email', 'fecha_inscripcion_dubai', 'acepta_bases', 'comunicaciones_comerciales', 'ganador']];
+    datos.participantes.filter(function (x) { return !soloComercial || x.comercial; }).forEach(function (x) {
+      filas.push([x.nombre, x.email, fecha(x.fecha), 'si', x.comercial ? 'si' : 'no', ganadores.some(function (g) { return igual(g, x.email); }) ? 'si' : 'no']);
+    });
+    var blob = new Blob(['\uFEFF' + filas.map(function (f) { return f.map(celda).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = el('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sorteo-black-friday' + (soloComercial ? '-comunicaciones' : '') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function salir() {
+    clave = ''; datos = null;
+    try { sessionStorage.removeItem('lamina_sorteo_admin'); } catch (e) {}
+    $('clave').value = '';
+    $('v-acceso').hidden = false;
+    $('v-panel').hidden = true;
+  }
+
+  $('f-acceso').addEventListener('submit', function (e) {
+    e.preventDefault();
+    clave = $('clave').value;
+    avisar('');
+    cargar().catch(function (er) { avisar(er.message); });
+  });
+  $('b-guardar').addEventListener('click', function () {
+    if (!$('cierre').value) return avisar('Elige primero la fecha y la hora.');
+    hacer({ accion: 'config', cierre: $('cierre').value }, 'Fecha guardada.');
+  });
+  seguro($('b-cerrar'), function () { hacer({ accion: 'config', ahora: true }, 'Inscripciones cerradas.'); });
+  seguro($('b-pausar'), function () { hacer({ accion: 'config', cierre: null }, 'Sorteo en pausa.'); });
+  seguro($('b-sortear'), function () { hacer({ accion: 'sortear' }, 'Ya tienes a los ganadores.'); });
+  seguro($('b-anular'), function () { hacer({ accion: 'anular', confirmacion: 'ANULAR' }, 'Sorteo anulado.'); });
+  $('b-csv').addEventListener('click', function () { csv(false); });
+  $('b-csv-com').addEventListener('click', function () { csv(true); });
+  $('b-recargar').addEventListener('click', function () { cargar().then(function () { avisar('Datos actualizados.'); }).catch(function (e) { avisar(e.message); }); });
+  $('b-salir').addEventListener('click', function () { salir(); avisar(''); });
+  $('buscar').addEventListener('input', pintarFilas);
+
+  if (clave) cargar().catch(function (e) { avisar(e.message); });
+})();
+</script>
+</body>
+</html>
