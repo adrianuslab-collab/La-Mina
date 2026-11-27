@@ -46,7 +46,6 @@ a{text-decoration:none;color:inherit}
 .atas-cod{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;margin-top:5px;padding-top:7px;border-top:1px dashed rgba(11,9,8,.35);font-size:clamp(10.5px,1.45svh,12px);font-weight:700}
 .atas-cod strong{font-weight:800;letter-spacing:.08em;font-size:1.08em}
 .atas-copiar{padding:5px 9px;border-radius:8px;background:#0B0908;color:#FFB06A;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.atas-bf small{font-size:clamp(10px,1.4svh,11px);font-weight:700;padding:3px 7px;border-radius:999px;background:#0B0908;color:#FFB06A}
 </style>
 </head>
 <body>
@@ -120,7 +119,7 @@ a{text-decoration:none;color:inherit}
       </span>
       <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0;">ATAS<span style="font-size:clamp(10px,1.4svh,11.5px);font-weight:600;color:#A29E97;">Código aplicado directamente</span></span>
       <span style="margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;"><span style="padding:4px 9px;border-radius:999px;background:rgba(240,124,31,.16);border:1px solid rgba(240,124,31,.4);color:#FFB06A;font-size:clamp(10px,1.4svh,11px);font-weight:800;letter-spacing:.06em;white-space:nowrap;">Regístrate aquí</span><span style="opacity:.5;font-size:16px;">›</span></span>
-      <span class="atas-bf" id="atas-bf" hidden><b>65% descuento Black Friday</b><small id="atas-bf-plazo">Solo hoy y mañana</small><span class="atas-cod">+5% adicional con el código <strong>ENEPXOXEGD</strong><span role="button" tabindex="0" class="atas-copiar" onclick="event.preventDefault();event.stopPropagation();navigator.clipboard.writeText('ENEPXOXEGD');this.textContent='Copiado';setTimeout(()=>this.textContent='Copiar',1800)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();this.click()}">Copiar</span></span></span>
+      <span class="atas-bf" id="atas-bf" hidden><b>65% descuento Black Friday</b><span class="atas-cod">+5% adicional con el código <strong>ENEPXOXEGD</strong><span role="button" tabindex="0" class="atas-copiar" onclick="event.preventDefault();event.stopPropagation();navigator.clipboard.writeText('ENEPXOXEGD');this.textContent='Copiado';setTimeout(()=>this.textContent='Copiar',1800)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();this.click()}">Copiar</span></span></span>
     </a>
 
     <a class="hv5" href="https://tradeify.co/?ref=ADRIANUS" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:11px;min-width:0;padding:clamp(9px,1.3svh,15px) clamp(12px,3.6vw,18px);border-radius:12px;background:#151312;color:#F4F1EA;border:1px solid rgba(240,124,31,.28);font-size:clamp(13px,1.8svh,14.5px);font-weight:700;transition:transform .18s ease, background .2s ease;">
@@ -159,9 +158,9 @@ a{text-decoration:none;color:inherit}
   </div>
 </main>
 <script>
-// Oferta Black Friday de ATAS: visible hoy y mañana (28 y 29/11, hora de Dubái); después desaparece sola.
+// Oferta Black Friday de ATAS: visible hasta el final del 29/11 (hora de Dubái); después desaparece sola.
 (function(){var e=document.getElementById('atas-bf'),t=Date.now();if(!e||t>=Date.parse('2026-11-30T00:00:00+04:00'))return;
-if(t>=Date.parse('2026-11-29T00:00:00+04:00'))document.getElementById('atas-bf-plazo').textContent='Solo hoy';e.hidden=false;})();
+e.hidden=false;})();
 </script>
 </body>
 </html>
