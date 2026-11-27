@@ -227,6 +227,7 @@
           <div style="display:flex;gap:10px;"><span style="color:#7E7A74;">·</span>Comunicación por WhatsApp todos los días</div>
           <div style="display:flex;gap:10px;"><span style="color:#7E7A74;">·</span>Acceso de por vida a la comunidad</div>
         </div>
+        <button type="button" class="vip-btn" id="vip-abrir">Consultar disponibilidad</button>
       </div>
     </div>
 
@@ -339,6 +340,84 @@
     <p style="max-width:640px;margin:14px auto 0;text-align:center;font-size:10.5px;line-height:1.6;color:#4A4744;">El trading conlleva riesgo de pérdida. Los resultados mostrados son individuales y no garantizan resultados futuros. Este sitio no forma parte de Meta Platforms, Inc.</p>
   </footer>
 </main>
+<style>
+.vip-btn{margin-top:auto;width:100%;padding:17px 20px;border-radius:12px;background:rgba(240,124,31,.12);color:#FFB06A;border:1px solid #F07C1F;font:inherit;font-size:13.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background .2s ease,color .2s ease}
+.vip-btn:hover{background:#F07C1F;color:#0B0908}
+.vip-dlg{width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:26px 22px;border-radius:16px;border:1px solid rgba(240,124,31,.55);background:#15100C;color:#F4F1EA;box-shadow:0 30px 100px rgba(0,0,0,.75)}
+.vip-dlg::backdrop{background:rgba(4,3,3,.78);backdrop-filter:blur(4px)}
+.vip-dlg h3{margin:0;padding-right:36px;font-size:22px;letter-spacing:-.02em}
+.vip-dlg p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#A6A29B}
+.vip-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#C7C3BC;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.vip-dlg form{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.vip-dlg label.c{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#C7C3BC}
+.vip-dlg input[type=email],.vip-dlg textarea{width:100%;box-sizing:border-box;padding:14px 15px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:#0B0908;color:#F4F1EA;font:inherit;font-size:16px;font-weight:500}
+.vip-dlg textarea{min-height:120px;resize:vertical;line-height:1.5}
+.vip-dlg input:focus,.vip-dlg textarea:focus{outline:0;border-color:#F07C1F;box-shadow:0 0 0 3px rgba(240,124,31,.22)}
+.vip-chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#B9B5AE;cursor:pointer}
+.vip-chk input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:#F07C1F}
+.vip-chk a{color:#FFB06A;text-decoration:underline}
+.vip-enviar{padding:17px 20px;border:0;border-radius:12px;background:#F07C1F;color:#0B0908;font:inherit;font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.vip-enviar:disabled{opacity:.55;cursor:wait}
+.vip-dlg .vip-error{margin:0;color:#FF8B7A;font-weight:600;text-align:center}
+.vip-trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.vip-dlg [hidden]{display:none !important}
+</style>
+<dialog class="vip-dlg" id="vip-dlg" aria-labelledby="vip-titulo">
+  <button type="button" class="vip-x" id="vip-cerrar" aria-label="Cerrar">×</button>
+  <h3 id="vip-titulo">Consultar disponibilidad <span style="color:#F07C1F;">VIP</span></h3>
+  <div id="vip-formulario">
+    <p>Déjame tu correo y escribe cualquier duda sobre el programa VIP. Te respondo a ese correo.</p>
+    <form id="vip-form" novalidate>
+      <label class="c">Correo electrónico<input type="email" id="vip-email" autocomplete="email" maxlength="160" placeholder="tucorreo@ejemplo.com" required /></label>
+      <label class="c">Tu mensaje<textarea id="vip-mensaje" maxlength="2000" placeholder="Escribe aquí tu duda o lo que quieras saber" required></textarea></label>
+      <input type="text" class="vip-trampa" id="vip-trampa" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="vip-chk"><input type="checkbox" id="vip-acepta" required /><span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <p class="vip-error" id="vip-error" role="alert" hidden></p>
+      <button type="submit" class="vip-enviar" id="vip-enviar">Enviar consulta</button>
+    </form>
+  </div>
+  <div id="vip-ok" hidden>
+    <p style="font-size:16px;color:#F4F1EA;font-weight:700;margin-top:18px;">✓ Consulta enviada</p>
+    <p>Gracias. Te responderé al correo que has indicado.</p>
+  </div>
+</dialog>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var dlg=$('vip-dlg');
+  function error(t){$('vip-error').textContent=t;$('vip-error').hidden=!t}
+  $('vip-abrir').addEventListener('click',function(){
+    if(!$('vip-ok').hidden){$('vip-ok').hidden=true;$('vip-formulario').hidden=false;$('vip-form').reset()}
+    error('');dlg.showModal();
+  });
+  $('vip-cerrar').addEventListener('click',function(){dlg.close()});
+  dlg.addEventListener('click',function(e){if(e.target===dlg){var r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
+  $('vip-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=$('vip-email').value.trim(),mensaje=$('vip-mensaje').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)){error('Revisa tu correo electrónico.');return}
+    if(!mensaje){error('Escribe tu mensaje.');return}
+    if(!$('vip-acepta').checked){error('Tienes que aceptar la política de privacidad.');return}
+    error('');
+    var b=$('vip-enviar');b.disabled=true;b.textContent='Enviando…';
+    fetch('https://formspree.io/f/xppwkypz',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
+      'Tipo':'Consulta VIP',
+      'email':email,
+      'Mensaje':mensaje,
+      'Consentimiento':'Sí, acepta la política de privacidad',
+      'Origen':location.href,
+      '_subject':'Consulta VIP · '+email,
+      '_gotcha':$('vip-trampa').value
+    })}).then(function(r){
+      if(!r.ok)throw 0;
+      $('vip-formulario').hidden=true;$('vip-ok').hidden=false;
+      if(window.track)window.track('vip_consulta');
+    }).catch(function(){
+      error('No se ha podido enviar. Inténtalo otra vez en un momento.');
+    }).then(function(){b.disabled=false;b.textContent='Enviar consulta'});
+  });
+})();
+</script>
 <script src="analytics.js"></script>
 </body>
 </html>
